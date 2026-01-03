@@ -62,6 +62,11 @@ struct MarkdownViewerApp: App {
         case .light: return "1"
         case .dark: return "2"
         case .sand: return "3"
+        case .lavender: return "4"
+        case .onedark: return "5"
+        case .onedarkLight: return "6"
+        case .catppuccinFrappe: return "7"
+        case .catppuccinLatte: return "8"
         }
     }
 }

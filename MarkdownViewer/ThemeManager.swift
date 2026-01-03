@@ -6,6 +6,11 @@ enum AppTheme: String, CaseIterable {
     case light = "Light"
     case dark = "Dark"
     case sand = "Sand"
+    case lavender = "Lavender"
+    case onedark = "OneDark"
+    case onedarkLight = "OneDark Light"
+    case catppuccinFrappe = "Catppuccin Frappé"
+    case catppuccinLatte = "Catppuccin Latte"
 
     var storageKey: String {
         return rawValue.lowercased()
@@ -36,6 +41,16 @@ class ThemeManager: ObservableObject {
             return "dark"
         case .sand:
             return "sand"
+        case .lavender:
+            return "lavender"
+        case .onedark:
+            return "onedark"
+        case .onedarkLight:
+            return "onedark-light"
+        case .catppuccinFrappe:
+            return "catppuccin-frappe"
+        case .catppuccinLatte:
+            return "catppuccin-latte"
         }
     }
 }

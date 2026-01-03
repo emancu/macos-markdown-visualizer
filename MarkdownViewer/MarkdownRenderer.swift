@@ -183,25 +183,26 @@ struct MarkdownRenderer {
                 return
             }
 
-            result.append("<table>")
+            var tableHTML = "<table>"
 
             // Header rows (before separator)
-            result.append("<thead>")
+            tableHTML += "<thead>"
             for i in 0..<separatorIndex {
-                result.append(parseTableRow(tableLines[i], isHeader: true))
+                tableHTML += parseTableRow(tableLines[i], isHeader: true)
             }
-            result.append("</thead>")
+            tableHTML += "</thead>"
 
             // Body rows (after separator)
             if separatorIndex + 1 < tableLines.count {
-                result.append("<tbody>")
+                tableHTML += "<tbody>"
                 for i in (separatorIndex + 1)..<tableLines.count {
-                    result.append(parseTableRow(tableLines[i], isHeader: false))
+                    tableHTML += parseTableRow(tableLines[i], isHeader: false)
                 }
-                result.append("</tbody>")
+                tableHTML += "</tbody>"
             }
 
-            result.append("</table>")
+            tableHTML += "</table>"
+            result.append(tableHTML)
             tableLines.removeAll()
         }
 
@@ -500,6 +501,116 @@ struct MarkdownRenderer {
             --selection-bg: rgba(149, 92, 31, 0.2);
         }
 
+        /* Lavender theme - soft warm purple */
+        body[data-theme="lavender"] {
+            --bg-color: #F5F3FF;
+            --text-primary: #2E1065;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            --border-subtle: #E9D5FF;
+            --border-strong: #DDD6FE;
+            --code-bg: #EDE9FE;
+            --code-text: #2E1065;
+            --blockquote-bg: #EDE9FE;
+            --blockquote-border: #C4B5FD;
+            --link-color: #7C3AED;
+            --link-hover: #6D28D9;
+            --heading-color: #2E1065;
+            --table-header-bg: #EDE9FE;
+            --table-hover: #F5F3FF;
+            --checkbox-border: #C4B5FD;
+            --checkbox-checked: #7C3AED;
+            --selection-bg: rgba(124, 58, 237, 0.15);
+        }
+
+        /* OneDark theme */
+        body[data-theme="onedark"] {
+            --bg-color: #282c34;
+            --text-primary: #abb2bf;
+            --text-secondary: #848b98;
+            --text-tertiary: #5c6370;
+            --border-subtle: #3b3f4c;
+            --border-strong: #4b5263;
+            --code-bg: #31353f;
+            --code-text: #abb2bf;
+            --blockquote-bg: #31353f;
+            --blockquote-border: #61afef;
+            --link-color: #61afef;
+            --link-hover: #8cc5f4;
+            --heading-color: #e5c07b;
+            --table-header-bg: #31353f;
+            --table-hover: #393f4a;
+            --checkbox-border: #5c6370;
+            --checkbox-checked: #98c379;
+            --selection-bg: rgba(97, 175, 239, 0.2);
+        }
+
+        /* OneDark Light theme */
+        body[data-theme="onedark-light"] {
+            --bg-color: #fafafa;
+            --text-primary: #383a42;
+            --text-secondary: #818387;
+            --text-tertiary: #a0a1a7;
+            --border-subtle: #e6e6e6;
+            --border-strong: #dcdcdc;
+            --code-bg: #f0f0f0;
+            --code-text: #383a42;
+            --blockquote-bg: #f0f0f0;
+            --blockquote-border: #4078f2;
+            --link-color: #4078f2;
+            --link-hover: #5c8ef5;
+            --heading-color: #986801;
+            --table-header-bg: #f0f0f0;
+            --table-hover: #e6e6e6;
+            --checkbox-border: #a0a1a7;
+            --checkbox-checked: #50a14f;
+            --selection-bg: rgba(64, 120, 242, 0.15);
+        }
+
+        /* Catppuccin Frappé theme (dark) */
+        body[data-theme="catppuccin-frappe"] {
+            --bg-color: #303446;
+            --text-primary: #c6d0f5;
+            --text-secondary: #a5adce;
+            --text-tertiary: #838ba7;
+            --border-subtle: #51576d;
+            --border-strong: #626880;
+            --code-bg: #292c3c;
+            --code-text: #c6d0f5;
+            --blockquote-bg: #292c3c;
+            --blockquote-border: #ca9ee6;
+            --link-color: #8caaee;
+            --link-hover: #babbf1;
+            --heading-color: #f4b8e4;
+            --table-header-bg: #414559;
+            --table-hover: #51576d;
+            --checkbox-border: #626880;
+            --checkbox-checked: #a6d189;
+            --selection-bg: rgba(140, 170, 238, 0.2);
+        }
+
+        /* Catppuccin Latte theme (light) */
+        body[data-theme="catppuccin-latte"] {
+            --bg-color: #eff1f5;
+            --text-primary: #4c4f69;
+            --text-secondary: #6c6f85;
+            --text-tertiary: #8c8fa1;
+            --border-subtle: #ccd0da;
+            --border-strong: #bcc0cc;
+            --code-bg: #e6e9ef;
+            --code-text: #4c4f69;
+            --blockquote-bg: #e6e9ef;
+            --blockquote-border: #8839ef;
+            --link-color: #1e66f5;
+            --link-hover: #7287fd;
+            --heading-color: #ea76cb;
+            --table-header-bg: #ccd0da;
+            --table-hover: #dce0e8;
+            --checkbox-border: #9ca0b0;
+            --checkbox-checked: #40a02b;
+            --selection-bg: rgba(30, 102, 245, 0.15);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -750,6 +861,11 @@ struct MarkdownRenderer {
 
         hr + h2 {
             margin-top: 0.5em;
+        }
+
+        /* Prevent margin collapse when hr is followed by h2 */
+        hr:has(+ h2) {
+            margin-bottom: 0;
         }
 
         /* Images */
