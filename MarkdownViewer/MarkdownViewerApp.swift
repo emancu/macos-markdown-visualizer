@@ -2,36 +2,47 @@ import SwiftUI
 
 @main
 struct MarkdownViewerApp: App {
+    @Environment(\.openWindow) private var openWindow
+
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
         .commands {
             CommandGroup(replacing: .newItem) {
+                Button("New Window") {
+                    openWindow(id: "main")
+                }
+                .keyboardShortcut("n", modifiers: .command)
+
                 Button("Open...") {
-                    NSApp.sendAction(#selector(AppCommands.openFile), to: nil, from: nil)
+                    openFile()
                 }
                 .keyboardShortcut("o", modifiers: .command)
             }
         }
-    }
-}
 
-class AppCommands: NSObject {
-    @objc static func openFile() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.init(filenameExtension: "md")!]
-        panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = false
+        WindowGroup(id: "main") {
+            ContentView()
+        }
 
-        if panel.runModal() == .OK, let url = panel.url {
-            NotificationCenter.default.post(name: .openFile, object: url)
+        WindowGroup(id: "document", for: URL.self) { $url in
+            ContentView(initialURL: url)
         }
     }
-}
 
-extension Notification.Name {
-    static let openFile = Notification.Name("openFile")
+    private func openFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.init(filenameExtension: "md")!]
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+
+        if panel.runModal() == .OK {
+            for url in panel.urls {
+                openWindow(id: "document", value: url)
+            }
+        }
+    }
 }
 
 class DocumentState: ObservableObject {
@@ -61,8 +72,10 @@ class DocumentState: ObservableObject {
             fileURL = url
             markdownContent = content
 
-            if let window = NSApp.keyWindow {
-                window.title = url.lastPathComponent
+            DispatchQueue.main.async {
+                if let window = NSApp.keyWindow {
+                    window.title = url.lastPathComponent
+                }
             }
         } catch {
             print("Failed to load file: \(error)")
