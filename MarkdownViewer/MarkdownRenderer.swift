@@ -7,15 +7,18 @@ struct MarkdownRenderer {
     }
 
     private static func parseMarkdown(_ markdown: String) -> String {
-        // Process code blocks FIRST on raw markdown (before any escaping)
-        var result = processCodeBlocks(markdown)
+        // Extract code blocks and replace with placeholders to protect them from markdown processing
+        var codeBlocks: [String: String] = [:]
+        var result = extractCodeBlocks(markdown, into: &codeBlocks)
 
-        // Now escape HTML entities in non-code-block content
-        // We need to be careful not to escape our <pre><code> tags
-        result = escapeHTMLOutsideCodeBlocks(result)
+        // Escape HTML entities (code blocks are now placeholders, so won't be affected)
+        result = result
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
 
-        // Inline code
-        result = result.replacingOccurrences(of: "`([^`]+)`", with: "<code>$1</code>", options: .regularExpression)
+        // Inline code (process before other formatting to protect backtick content)
+        result = processInlineCode(result)
 
         // Headers
         result = result.replacingOccurrences(of: "(?m)^###### (.+)$", with: "<h6>$1</h6>", options: .regularExpression)
@@ -54,45 +57,13 @@ struct MarkdownRenderer {
         // Paragraphs
         result = processParagraphs(result)
 
-        return result
-    }
-
-    private static func escapeHTMLOutsideCodeBlocks(_ text: String) -> String {
-        // Split by <pre><code and </code></pre> to preserve code blocks
-        var result = ""
-        var remaining = text
-
-        while let preStart = remaining.range(of: "<pre><code") {
-            // Escape content before the code block
-            let beforeCode = String(remaining[..<preStart.lowerBound])
-            result += beforeCode
-                .replacingOccurrences(of: "&", with: "&amp;")
-                .replacingOccurrences(of: "<", with: "&lt;")
-                .replacingOccurrences(of: ">", with: "&gt;")
-
-            // Find the end of this code block
-            let afterPreStart = remaining[preStart.lowerBound...]
-            if let preEnd = afterPreStart.range(of: "</code></pre>") {
-                // Keep code block as-is (already processed)
-                result += String(afterPreStart[..<preEnd.upperBound])
-                remaining = String(afterPreStart[preEnd.upperBound...])
-            } else {
-                // No closing tag found, add rest as-is
-                result += String(afterPreStart)
-                remaining = ""
-            }
-        }
-
-        // Escape any remaining content after last code block
-        result += remaining
-            .replacingOccurrences(of: "&", with: "&amp;")
-            .replacingOccurrences(of: "<", with: "&lt;")
-            .replacingOccurrences(of: ">", with: "&gt;")
+        // Restore code blocks from placeholders
+        result = restoreCodeBlocks(result, from: codeBlocks)
 
         return result
     }
 
-    private static func processCodeBlocks(_ text: String) -> String {
+    private static func extractCodeBlocks(_ text: String, into storage: inout [String: String]) -> String {
         var result = text
         let pattern = "```(\\w*)\\n([\\s\\S]*?)```"
 
@@ -102,6 +73,7 @@ struct MarkdownRenderer {
 
         let matches = regex.matches(in: text, options: [], range: NSRange(text.startIndex..., in: text))
 
+        // Process in reverse to maintain valid ranges
         for match in matches.reversed() {
             guard let fullRange = Range(match.range, in: result),
                   let langRange = Range(match.range(at: 1), in: result),
@@ -110,16 +82,52 @@ struct MarkdownRenderer {
             let lang = String(result[langRange]).lowercased()
             var code = String(result[codeRange])
 
-            // Escape HTML entities in the code
+            // Escape HTML entities in the code content
             code = code.replacingOccurrences(of: "&", with: "&amp;")
             code = code.replacingOccurrences(of: "<", with: "&lt;")
             code = code.replacingOccurrences(of: ">", with: "&gt;")
 
             let langClass = lang.isEmpty ? "" : " class=\"language-\(lang)\""
-            let replacement = "<pre><code\(langClass)>\(code)</code></pre>"
+            let htmlBlock = "<pre><code\(langClass)>\(code)</code></pre>"
+
+            // Generate unique placeholder (using § symbols to avoid HTML escaping)
+            let placeholder = "§§§CODEBLOCK_\(UUID().uuidString)§§§"
+            storage[placeholder] = htmlBlock
+
+            result.replaceSubrange(fullRange, with: placeholder)
+        }
+
+        return result
+    }
+
+    private static func processInlineCode(_ text: String) -> String {
+        var result = text
+        let pattern = "`([^`]+)`"
+
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
+            return text
+        }
+
+        let matches = regex.matches(in: text, options: [], range: NSRange(text.startIndex..., in: text))
+
+        for match in matches.reversed() {
+            guard let fullRange = Range(match.range, in: result),
+                  let codeRange = Range(match.range(at: 1), in: result) else { continue }
+
+            let code = String(result[codeRange])
+            // Content is already HTML-escaped from earlier, just wrap it
+            let replacement = "<code>\(code)</code>"
             result.replaceSubrange(fullRange, with: replacement)
         }
 
+        return result
+    }
+
+    private static func restoreCodeBlocks(_ text: String, from storage: [String: String]) -> String {
+        var result = text
+        for (placeholder, htmlBlock) in storage {
+            result = result.replacingOccurrences(of: placeholder, with: htmlBlock)
+        }
         return result
     }
 
@@ -360,14 +368,15 @@ struct MarkdownRenderer {
     }
 
     private static func processParagraphs(_ text: String) -> String {
-        let blockElements = ["<h1", "<h2", "<h3", "<h4", "<h5", "<h6", "<ul", "<ol", "<li", "<blockquote", "<pre", "<hr", "</ul", "</ol", "</blockquote"]
+        let blockElements = ["<h1", "<h2", "<h3", "<h4", "<h5", "<h6", "<ul", "<ol", "<li", "<blockquote", "<pre", "<hr", "<table", "</ul", "</ol", "</blockquote", "</table", "§§§CODEBLOCK_"]
         let lines = text.components(separatedBy: "\n")
         var result: [String] = []
         var paragraphBuffer: [String] = []
 
         func flushParagraph() {
             if !paragraphBuffer.isEmpty {
-                let content = paragraphBuffer.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+                // Join lines with <br> to preserve line breaks within paragraphs
+                let content = paragraphBuffer.joined(separator: "<br>").trimmingCharacters(in: .whitespaces)
                 if !content.isEmpty {
                     result.append("<p>\(content)</p>")
                 }
@@ -426,216 +435,375 @@ struct MarkdownRenderer {
 
     private static let css = """
         :root {
-            --bg-color: #ffffff;
-            --text-color: #24292f;
-            --text-secondary: #57606a;
-            --border-color: #d0d7de;
-            --code-bg: #f6f8fa;
-            --blockquote-border: #d0d7de;
-            --link-color: #0969da;
-            --heading-color: #1f2328;
+            /* Light mode - warm sand/paper tone */
+            --bg-color: #faf8f5;
+            --text-primary: #1d1d1f;
+            --text-secondary: #6e6e73;
+            --text-tertiary: #86868b;
+            --border-subtle: #e8e6e3;
+            --border-strong: #d5d3d0;
+            --code-bg: #f0eeeb;
+            --code-text: #1d1d1f;
+            --blockquote-bg: #f5f3f0;
+            --blockquote-border: #d5d3d0;
+            --link-color: #0071e3;
+            --link-hover: #0077ed;
+            --heading-color: #1d1d1f;
+            --table-header-bg: #f5f3f0;
+            --table-hover: #f8f6f3;
+            --checkbox-border: #d1d1d6;
+            --checkbox-checked: #0071e3;
+            --selection-bg: rgba(0, 113, 227, 0.15);
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-color: #0d1117;
-                --text-color: #c9d1d9;
-                --text-secondary: #8b949e;
-                --border-color: #30363d;
-                --code-bg: #161b22;
-                --blockquote-border: #3b434b;
-                --link-color: #58a6ff;
-                --heading-color: #f0f6fc;
+                /* Dark mode - soft charcoal gray */
+                --bg-color: #1c1c1e;
+                --text-primary: #f5f5f7;
+                --text-secondary: #a1a1a6;
+                --text-tertiary: #86868b;
+                --border-subtle: #38383a;
+                --border-strong: #48484a;
+                --code-bg: #2c2c2e;
+                --code-text: #f5f5f7;
+                --blockquote-bg: #2c2c2e;
+                --blockquote-border: #48484a;
+                --link-color: #2997ff;
+                --link-hover: #409cff;
+                --heading-color: #f5f5f7;
+                --table-header-bg: #2c2c2e;
+                --table-hover: #38383a;
+                --checkbox-border: #48484a;
+                --checkbox-checked: #2997ff;
+                --selection-bg: rgba(41, 151, 255, 0.2);
             }
         }
 
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
+        ::selection {
+            background-color: var(--selection-bg);
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-            font-size: 16px;
-            line-height: 1.6;
-            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 17px;
+            line-height: 1.58824;
+            color: var(--text-primary);
             background-color: var(--bg-color);
-            margin: 0;
-            padding: 0;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
         }
 
         .markdown-body {
-            max-width: 800px;
+            max-width: 680px;
             margin: 0 auto;
-            padding: 40px 32px;
+            padding: 60px 40px 120px;
         }
 
+        /* Typography Rhythm */
         h1, h2, h3, h4, h5, h6 {
             color: var(--heading-color);
-            margin-top: 24px;
-            margin-bottom: 16px;
             font-weight: 600;
-            line-height: 1.25;
+            letter-spacing: -0.015em;
+            margin: 0 0 0.5em;
         }
 
         h1 {
-            font-size: 2em;
-            padding-bottom: 0.3em;
-            border-bottom: 1px solid var(--border-color);
+            font-size: 2.5rem;
+            line-height: 1.1;
+            margin-top: 0;
+            margin-bottom: 0.8em;
+            font-weight: 700;
+            letter-spacing: -0.025em;
         }
 
         h2 {
-            font-size: 1.5em;
-            padding-bottom: 0.3em;
-            border-bottom: 1px solid var(--border-color);
+            font-size: 2rem;
+            line-height: 1.15;
+            margin-top: 2em;
+            margin-bottom: 0.6em;
+            font-weight: 600;
+            letter-spacing: -0.02em;
         }
 
-        h3 { font-size: 1.25em; }
-        h4 { font-size: 1em; }
-        h5 { font-size: 0.875em; }
-        h6 { font-size: 0.85em; color: var(--text-secondary); }
-
-        p {
-            margin-top: 0;
-            margin-bottom: 16px;
+        h3 {
+            font-size: 1.5rem;
+            line-height: 1.2;
+            margin-top: 1.8em;
+            margin-bottom: 0.5em;
         }
 
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-            cursor: pointer;
+        h4 {
+            font-size: 1.25rem;
+            line-height: 1.3;
+            margin-top: 1.6em;
+            margin-bottom: 0.5em;
         }
 
-        a:hover {
-            text-decoration: underline;
+        h5 {
+            font-size: 1.0625rem;
+            line-height: 1.4;
+            margin-top: 1.4em;
+            margin-bottom: 0.4em;
         }
 
-        strong {
+        h6 {
+            font-size: 0.9375rem;
+            line-height: 1.4;
+            margin-top: 1.4em;
+            margin-bottom: 0.4em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
             font-weight: 600;
         }
 
+        /* First element spacing */
+        .markdown-body > *:first-child {
+            margin-top: 0;
+        }
+
+        p {
+            margin: 0 0 1.5em;
+            line-height: 1.7;
+        }
+
+        /* Links */
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        a:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 2px;
+        }
+
+        /* Emphasis */
+        strong {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        em {
+            font-style: italic;
+        }
+
+        del {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+            text-decoration-thickness: 1px;
+        }
+
+        /* Code */
         code {
-            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-            font-size: 85%;
+            font-family: 'SF Mono', ui-monospace, Menlo, Monaco, 'Cascadia Code', 'Courier New', monospace;
+            font-size: 0.875em;
             background-color: var(--code-bg);
+            color: var(--code-text);
             padding: 0.2em 0.4em;
-            border-radius: 6px;
+            border-radius: 4px;
+            font-weight: 400;
         }
 
         pre {
             background-color: var(--code-bg);
-            border-radius: 6px;
-            padding: 16px;
+            border-radius: 8px;
+            padding: 20px 24px;
             overflow-x: auto;
-            font-size: 85%;
-            line-height: 1.45;
-            margin-bottom: 16px;
+            margin: 0 0 1.5em;
+            border: 1px solid var(--border-subtle);
         }
 
         pre code {
             background-color: transparent;
             padding: 0;
             border-radius: 0;
-            font-size: 100%;
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            color: var(--code-text);
         }
 
+        /* Blockquotes */
         blockquote {
-            margin: 0 0 16px 0;
-            padding: 0 1em;
-            color: var(--text-secondary);
-            border-left: 4px solid var(--blockquote-border);
+            background-color: var(--blockquote-bg);
+            border-left: 3px solid var(--blockquote-border);
+            padding: 0.8em 1.2em;
+            margin: 0 0 1.5em;
+            border-radius: 0 4px 4px 0;
         }
 
         blockquote p {
+            color: var(--text-secondary);
             margin-bottom: 0;
         }
 
+        blockquote p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Lists */
         ul, ol {
-            margin-top: 0;
-            margin-bottom: 16px;
-            padding-left: 2em;
+            margin: 0 0 1.5em;
+            padding-left: 1.8em;
+        }
+
+        ul {
+            list-style-type: disc;
+        }
+
+        ol {
+            list-style-type: decimal;
         }
 
         li {
-            margin-bottom: 4px;
+            margin: 0.3em 0;
+            line-height: 1.6;
         }
 
-        li + li {
-            margin-top: 4px;
+        li > p {
+            margin: 0.5em 0;
         }
 
         /* Nested lists */
-        li > ul, li > ol {
-            margin-top: 4px;
-            margin-bottom: 4px;
+        li > ul,
+        li > ol {
+            margin-top: 0.5em;
+            margin-bottom: 0.5em;
         }
 
         /* Task list checkboxes */
         li > input[type="checkbox"] {
             appearance: none;
             -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            border: 2px solid var(--border-color);
-            border-radius: 3px;
-            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid var(--checkbox-border);
+            border-radius: 4px;
+            margin-right: 10px;
             vertical-align: middle;
             position: relative;
-            top: -1px;
+            top: -2px;
             cursor: pointer;
+            transition: all 0.15s ease;
+            background-color: transparent;
+        }
+
+        li > input[type="checkbox"]:hover {
+            border-color: var(--checkbox-checked);
         }
 
         li > input[type="checkbox"]:checked {
-            background-color: var(--link-color);
-            border-color: var(--link-color);
+            background-color: var(--checkbox-checked);
+            border-color: var(--checkbox-checked);
         }
 
         li > input[type="checkbox"]:checked::after {
             content: '';
             position: absolute;
-            left: 4px;
-            top: 1px;
+            left: 5px;
+            top: 2px;
             width: 4px;
-            height: 8px;
+            height: 9px;
             border: solid white;
             border-width: 0 2px 2px 0;
             transform: rotate(45deg);
         }
 
+        /* Horizontal rules */
         hr {
-            height: 4px;
-            padding: 0;
-            margin: 24px 0;
-            background-color: var(--border-color);
-            border: 0;
-            border-radius: 2px;
+            height: 1px;
+            border: none;
+            background: linear-gradient(90deg, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
+            margin: 3em 0;
         }
 
+        /* Images */
         img {
             max-width: 100%;
             height: auto;
-            border-radius: 6px;
+            display: block;
+            margin: 2em 0;
+            border-radius: 8px;
         }
 
-        del {
-            color: var(--text-secondary);
-        }
-
+        /* Tables */
         table {
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             width: 100%;
-            margin-bottom: 16px;
+            margin: 0 0 1.5em;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            overflow: hidden;
         }
 
-        table th, table td {
-            padding: 8px 16px;
-            border: 1px solid var(--border-color);
+        thead {
+            background-color: var(--table-header-bg);
         }
 
-        table th {
-            background-color: var(--code-bg);
-            font-weight: 600;
+        th {
+            padding: 12px 16px;
             text-align: left;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr {
+            transition: background-color 0.1s ease;
+        }
+
+        tbody tr:hover {
+            background-color: var(--table-hover);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+
+            .markdown-body {
+                padding: 40px 20px 80px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.625rem;
+            }
+
+            h3 {
+                font-size: 1.375rem;
+            }
+
+            pre {
+                padding: 16px 20px;
+            }
         }
     """
 }
