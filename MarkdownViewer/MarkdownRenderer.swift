@@ -1,9 +1,9 @@
 import Foundation
 
 struct MarkdownRenderer {
-    static func renderToHTML(_ markdown: String) -> String {
+    static func renderToHTML(_ markdown: String, theme: String = "light") -> String {
         let htmlBody = parseMarkdown(markdown)
-        return wrapInHTML(htmlBody)
+        return wrapInHTML(htmlBody, theme: theme)
     }
 
     private static func parseMarkdown(_ markdown: String) -> String {
@@ -406,7 +406,7 @@ struct MarkdownRenderer {
         return result.joined(separator: "\n")
     }
 
-    private static func wrapInHTML(_ body: String) -> String {
+    private static func wrapInHTML(_ body: String, theme: String) -> String {
         return """
         <!DOCTYPE html>
         <html>
@@ -417,7 +417,7 @@ struct MarkdownRenderer {
                 \(css)
             </style>
         </head>
-        <body>
+        <body data-theme="\(theme)">
             <article class="markdown-body">
                 \(body)
             </article>
@@ -434,8 +434,8 @@ struct MarkdownRenderer {
     }
 
     private static let css = """
-        :root {
-            /* Light mode - warm sand/paper tone */
+        /* Light theme */
+        body[data-theme="light"] {
             --bg-color: #faf8f5;
             --text-primary: #1d1d1f;
             --text-secondary: #6e6e73;
@@ -456,28 +456,48 @@ struct MarkdownRenderer {
             --selection-bg: rgba(0, 113, 227, 0.15);
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                /* Dark mode - soft charcoal gray */
-                --bg-color: #1c1c1e;
-                --text-primary: #f5f5f7;
-                --text-secondary: #a1a1a6;
-                --text-tertiary: #86868b;
-                --border-subtle: #38383a;
-                --border-strong: #48484a;
-                --code-bg: #2c2c2e;
-                --code-text: #f5f5f7;
-                --blockquote-bg: #2c2c2e;
-                --blockquote-border: #48484a;
-                --link-color: #2997ff;
-                --link-hover: #409cff;
-                --heading-color: #f5f5f7;
-                --table-header-bg: #2c2c2e;
-                --table-hover: #38383a;
-                --checkbox-border: #48484a;
-                --checkbox-checked: #2997ff;
-                --selection-bg: rgba(41, 151, 255, 0.2);
-            }
+        /* Dark theme */
+        body[data-theme="dark"] {
+            --bg-color: #1c1c1e;
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --text-tertiary: #86868b;
+            --border-subtle: #38383a;
+            --border-strong: #48484a;
+            --code-bg: #2c2c2e;
+            --code-text: #f5f5f7;
+            --blockquote-bg: #2c2c2e;
+            --blockquote-border: #48484a;
+            --link-color: #2997ff;
+            --link-hover: #409cff;
+            --heading-color: #f5f5f7;
+            --table-header-bg: #2c2c2e;
+            --table-hover: #38383a;
+            --checkbox-border: #48484a;
+            --checkbox-checked: #2997ff;
+            --selection-bg: rgba(41, 151, 255, 0.2);
+        }
+
+        /* Sand theme - warm paper tone */
+        body[data-theme="sand"] {
+            --bg-color: #f4ead5;
+            --text-primary: #2c2416;
+            --text-secondary: #6b5d48;
+            --text-tertiary: #8c7e69;
+            --border-subtle: #e0d4ba;
+            --border-strong: #c9bda3;
+            --code-bg: #ebe0ca;
+            --code-text: #2c2416;
+            --blockquote-bg: #ebe0ca;
+            --blockquote-border: #c9bda3;
+            --link-color: #955c1f;
+            --link-hover: #b4722b;
+            --heading-color: #2c2416;
+            --table-header-bg: #ebe0ca;
+            --table-hover: #f0e7d2;
+            --checkbox-border: #b3a689;
+            --checkbox-checked: #955c1f;
+            --selection-bg: rgba(149, 92, 31, 0.2);
         }
 
         * {
@@ -726,6 +746,10 @@ struct MarkdownRenderer {
             border: none;
             background: linear-gradient(90deg, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
             margin: 3em 0;
+        }
+
+        hr + h2 {
+            margin-top: 0.5em;
         }
 
         /* Images */

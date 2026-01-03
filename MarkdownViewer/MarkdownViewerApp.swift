@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct MarkdownViewerApp: App {
     @Environment(\.openWindow) private var openWindow
+    @StateObject private var themeManager = ThemeManager.shared
 
     var body: some Scene {
         WindowGroup {
@@ -19,6 +20,17 @@ struct MarkdownViewerApp: App {
                     openFile()
                 }
                 .keyboardShortcut("o", modifiers: .command)
+            }
+
+            CommandGroup(after: .sidebar) {
+                Menu("Theme") {
+                    ForEach(AppTheme.allCases, id: \.self) { theme in
+                        Button(theme.rawValue) {
+                            themeManager.currentTheme = theme
+                        }
+                        .keyboardShortcut(keyEquivalent(for: theme), modifiers: [.command, .shift])
+                    }
+                }
             }
         }
 
@@ -41,6 +53,15 @@ struct MarkdownViewerApp: App {
             for url in panel.urls {
                 openWindow(id: "document", value: url)
             }
+        }
+    }
+
+    private func keyEquivalent(for theme: AppTheme) -> KeyEquivalent {
+        switch theme {
+        case .system: return "0"
+        case .light: return "1"
+        case .dark: return "2"
+        case .sand: return "3"
         }
     }
 }

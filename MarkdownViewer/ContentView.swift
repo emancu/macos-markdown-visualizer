@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @StateObject private var documentState: DocumentState
+    @ObservedObject private var themeManager = ThemeManager.shared
+    @Environment(\.colorScheme) private var colorScheme
     @State private var isTargeted = false
 
     init(initialURL: URL? = nil) {
@@ -14,7 +16,10 @@ struct ContentView: View {
             if documentState.markdownContent.isEmpty {
                 WelcomeView(documentState: documentState)
             } else {
-                MarkdownWebView(markdown: documentState.markdownContent) { line, checked in
+                MarkdownWebView(
+                    markdown: documentState.markdownContent,
+                    theme: themeManager.resolveTheme(systemColorScheme: colorScheme)
+                ) { line, checked in
                     documentState.toggleCheckbox(line: line, checked: checked)
                 }
             }

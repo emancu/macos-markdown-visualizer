@@ -3,6 +3,7 @@ import WebKit
 
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
+    let theme: String
     let onCheckboxToggle: (Int, Bool) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -27,7 +28,7 @@ struct MarkdownWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
-        let html = MarkdownRenderer.renderToHTML(markdown)
+        let html = MarkdownRenderer.renderToHTML(markdown, theme: theme)
         webView.loadHTMLString(html, baseURL: nil)
     }
 
