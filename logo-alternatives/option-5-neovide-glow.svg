@@ -1,0 +1,131 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Dark background gradient -->
+    <linearGradient id="darkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e1b4b"/>
+      <stop offset="100%" style="stop-color:#312e81"/>
+    </linearGradient>
+
+    <!-- Neon glow gradient -->
+    <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa"/>
+      <stop offset="50%" style="stop-color:#c084fc"/>
+      <stop offset="100%" style="stop-color:#e879f9"/>
+    </linearGradient>
+
+    <!-- Cyan accent -->
+    <linearGradient id="cyanGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#06b6d4"/>
+      <stop offset="100%" style="stop-color:#22d3ee"/>
+    </linearGradient>
+
+    <!-- Strong glow effect -->
+    <filter id="strongGlow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Inner glow -->
+    <filter id="innerGlow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark background -->
+  <rect x="56" y="56" width="400" height="400" rx="90"
+        fill="url(#darkBg)"/>
+
+  <!-- Terminal/editor window frame -->
+  <rect x="100" y="120" width="312" height="280" rx="12"
+        fill="rgba(15,23,42,0.8)"
+        stroke="url(#neonGradient)"
+        stroke-width="2"/>
+
+  <!-- Window title bar -->
+  <rect x="100" y="120" width="312" height="32" rx="12"
+        fill="rgba(30,41,59,0.9)"/>
+  <rect x="100" y="136" width="312" height="16"
+        fill="rgba(30,41,59,0.9)"/>
+
+  <!-- Traffic light buttons -->
+  <circle cx="120" cy="135" r="5" fill="#ef4444" opacity="0.8"/>
+  <circle cx="140" cy="135" r="5" fill="#eab308" opacity="0.8"/>
+  <circle cx="160" cy="135" r="5" fill="#22c55e" opacity="0.8"/>
+
+  <!-- Markdown # symbol with strong glow -->
+  <text x="190" y="260"
+        font-family="'SF Mono', Monaco, Courier, monospace"
+        font-size="80"
+        font-weight="700"
+        fill="url(#neonGradient)"
+        filter="url(#strongGlow)">#</text>
+
+  <!-- Brackets with cyan glow -->
+  <text x="270" y="260"
+        font-family="'SF Mono', Monaco, Courier, monospace"
+        font-size="80"
+        font-weight="600"
+        fill="url(#cyanGlow)"
+        filter="url(#strongGlow)">[</text>
+
+  <text x="330" y="260"
+        font-family="'SF Mono', Monaco, Courier, monospace"
+        font-size="80"
+        font-weight="600"
+        fill="url(#cyanGlow)"
+        filter="url(#strongGlow)">]</text>
+
+  <!-- Code-like lines with subtle glow -->
+  <line x1="130" y1="300" x2="220" y2="300"
+        stroke="url(#neonGradient)"
+        stroke-width="3"
+        stroke-linecap="round"
+        filter="url(#innerGlow)"
+        opacity="0.6"/>
+
+  <line x1="130" y1="325" x2="280" y2="325"
+        stroke="url(#cyanGlow)"
+        stroke-width="3"
+        stroke-linecap="round"
+        filter="url(#innerGlow)"
+        opacity="0.6"/>
+
+  <line x1="130" y1="350" x2="190" y2="350"
+        stroke="url(#neonGradient)"
+        stroke-width="3"
+        stroke-linecap="round"
+        filter="url(#innerGlow)"
+        opacity="0.6"/>
+
+  <!-- Glowing cursor -->
+  <rect x="200" y="340" width="3" height="20"
+        fill="url(#cyanGlow)"
+        filter="url(#strongGlow)">
+    <animate attributeName="opacity"
+             values="1;0.3;1"
+             dur="1.5s"
+             repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Accent glow particles -->
+  <circle cx="380" cy="180" r="3"
+          fill="#a78bfa"
+          filter="url(#innerGlow)"
+          opacity="0.7"/>
+  <circle cx="350" cy="360" r="2"
+          fill="#22d3ee"
+          filter="url(#innerGlow)"
+          opacity="0.6"/>
+  <circle cx="130" cy="200" r="2.5"
+          fill="#e879f9"
+          filter="url(#innerGlow)"
+          opacity="0.65"/>
+</svg>

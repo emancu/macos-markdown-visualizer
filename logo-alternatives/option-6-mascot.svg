@@ -1,0 +1,160 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="mascotBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef3c7"/>
+      <stop offset="100%" style="stop-color:#fde68a"/>
+    </linearGradient>
+
+    <!-- Owl body gradient -->
+    <linearGradient id="owlBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+
+    <!-- Owl belly/lighter area -->
+    <linearGradient id="owlBelly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#e9d5ff"/>
+      <stop offset="100%" style="stop-color:#d8b4fe"/>
+    </linearGradient>
+
+    <!-- Book gradient -->
+    <linearGradient id="bookPages" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#f3f4f6"/>
+    </linearGradient>
+
+    <!-- Shadow -->
+    <filter id="mascotShadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dx="0" dy="4" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.3"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Soft shadow for details -->
+    <filter id="softShadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dx="0" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.2"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="56" y="56" width="400" height="400" rx="90"
+        fill="url(#mascotBg)"/>
+
+  <!-- Open book the owl is reading -->
+  <g filter="url(#softShadow)">
+    <!-- Left page -->
+    <path d="M 140 300 Q 140 290 150 290 L 240 290 L 240 400 Q 240 405 235 408 Q 190 420 140 410 Z"
+          fill="url(#bookPages)"
+          stroke="#d1d5db"
+          stroke-width="2"/>
+
+    <!-- Right page -->
+    <path d="M 272 290 L 362 290 Q 372 290 372 300 L 372 410 Q 322 420 277 408 Q 272 405 272 400 Z"
+          fill="url(#bookPages)"
+          stroke="#d1d5db"
+          stroke-width="2"/>
+
+    <!-- Binding -->
+    <rect x="240" y="290" width="32" height="120" fill="#9ca3af"/>
+
+    <!-- Markdown text on pages -->
+    <text x="190" y="330"
+          font-family="Monaco, monospace"
+          font-size="16"
+          fill="#6366f1"
+          text-anchor="middle">#</text>
+    <line x1="160" y1="345" x2="220" y2="345" stroke="#d1d5db" stroke-width="2"/>
+    <line x1="160" y1="360" x2="220" y2="360" stroke="#d1d5db" stroke-width="2"/>
+
+    <line x1="292" y1="330" x2="352" y2="330" stroke="#d1d5db" stroke-width="2"/>
+    <line x1="292" y1="345" x2="352" y2="345" stroke="#d1d5db" stroke-width="2"/>
+    <line x1="292" y1="360" x2="330" y2="360" stroke="#d1d5db" stroke-width="2"/>
+  </g>
+
+  <!-- Cute owl mascot -->
+  <g filter="url(#mascotShadow)">
+    <!-- Owl body -->
+    <ellipse cx="256" cy="200" rx="80" ry="95"
+             fill="url(#owlBody)"/>
+
+    <!-- Belly/chest -->
+    <ellipse cx="256" cy="220" rx="50" ry="60"
+             fill="url(#owlBelly)"/>
+
+    <!-- Wings -->
+    <ellipse cx="190" cy="210" rx="30" ry="50"
+             fill="url(#owlBody)"
+             transform="rotate(-20 190 210)"/>
+    <ellipse cx="322" cy="210" rx="30" ry="50"
+             fill="url(#owlBody)"
+             transform="rotate(20 322 210)"/>
+
+    <!-- Reading glasses -->
+    <g stroke="#374151" stroke-width="3" fill="none">
+      <!-- Left lens -->
+      <circle cx="230" cy="175" r="24" fill="rgba(255,255,255,0.3)"/>
+      <!-- Right lens -->
+      <circle cx="282" cy="175" r="24" fill="rgba(255,255,255,0.3)"/>
+      <!-- Bridge -->
+      <line x1="254" y1="175" x2="258" y2="175"/>
+      <!-- Temple -->
+      <path d="M 206 175 Q 195 175 190 180"/>
+      <path d="M 306 175 Q 317 175 322 180"/>
+    </g>
+
+    <!-- Eyes behind glasses -->
+    <circle cx="230" cy="175" r="10" fill="#1f2937"/>
+    <circle cx="282" cy="175" r="10" fill="#1f2937"/>
+
+    <!-- Eye highlights -->
+    <circle cx="233" cy="172" r="3" fill="white"/>
+    <circle cx="285" cy="172" r="3" fill="white"/>
+
+    <!-- Beak -->
+    <path d="M 256 190 L 246 200 L 256 205 L 266 200 Z"
+          fill="#f59e0b"/>
+
+    <!-- Cute ear tufts -->
+    <ellipse cx="210" cy="130" rx="15" ry="30"
+             fill="url(#owlBody)"
+             transform="rotate(-30 210 130)"/>
+    <ellipse cx="302" cy="130" rx="15" ry="30"
+             fill="url(#owlBody)"
+             transform="rotate(30 302 130)"/>
+
+    <!-- Feet peeking out -->
+    <ellipse cx="235" cy="285" rx="12" ry="8" fill="#f59e0b"/>
+    <ellipse cx="277" cy="285" rx="12" ry="8" fill="#f59e0b"/>
+  </g>
+
+  <!-- Small markdown chevron floating nearby (showing comprehension) -->
+  <g opacity="0.6">
+    <path d="M 360 160 L 370 180 L 380 160"
+          stroke="#a78bfa"
+          stroke-width="4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"/>
+  </g>
+
+  <!-- Sparkle indicating understanding/wisdom -->
+  <g fill="#fbbf24" opacity="0.8">
+    <path d="M 380 220 L 382 227 L 389 229 L 382 231 L 380 238 L 378 231 L 371 229 L 378 227 Z"/>
+    <path d="M 140 180 L 141 184 L 145 185 L 141 186 L 140 190 L 139 186 L 135 185 L 139 184 Z"/>
+  </g>
+</svg>

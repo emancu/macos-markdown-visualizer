@@ -22,14 +22,20 @@ struct MarkdownViewerApp: App {
                 .keyboardShortcut("o", modifiers: .command)
             }
 
-            CommandGroup(after: .sidebar) {
-                Menu("Theme") {
-                    ForEach(AppTheme.allCases, id: \.self) { theme in
-                        Button(theme.rawValue) {
-                            themeManager.currentTheme = theme
+            CommandMenu("Theme") {
+                ForEach(AppTheme.allCases, id: \.self) { theme in
+                    Button {
+                        themeManager.currentTheme = theme
+                    } label: {
+                        HStack {
+                            Text(theme.rawValue)
+                            if themeManager.currentTheme == theme {
+                                Spacer()
+                                Image(systemName: "checkmark")
+                            }
                         }
-                        .keyboardShortcut(keyEquivalent(for: theme), modifiers: [.command, .shift])
                     }
+                    .keyboardShortcut(keyEquivalent(for: theme), modifiers: [.command, .option])
                 }
             }
         }

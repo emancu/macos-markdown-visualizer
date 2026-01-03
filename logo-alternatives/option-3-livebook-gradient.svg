@@ -1,0 +1,90 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Vibrant Livebook-inspired gradient -->
+    <linearGradient id="livebookGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a855f7"/>
+      <stop offset="50%" style="stop-color:#d946ef"/>
+      <stop offset="100%" style="stop-color:#ec4899"/>
+    </linearGradient>
+
+    <!-- Lighter gradient for pages -->
+    <linearGradient id="pageGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f3e8ff"/>
+      <stop offset="100%" style="stop-color:#fce7f3"/>
+    </linearGradient>
+
+    <!-- Glow effect -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Drop shadow -->
+    <filter id="dropShadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dx="0" dy="4" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background squircle -->
+  <rect x="56" y="56" width="400" height="400" rx="90"
+        fill="url(#livebookGradient)"
+        filter="url(#glow)"/>
+
+  <!-- Open notebook/book with gradient -->
+  <!-- Left page -->
+  <path d="M 120 140 Q 120 130 130 130 L 240 130 L 240 390 L 130 390 Q 120 390 120 380 Z"
+        fill="url(#pageGradient)"
+        filter="url(#dropShadow)"/>
+
+  <!-- Right page -->
+  <path d="M 272 130 L 382 130 Q 392 130 392 140 L 392 380 Q 392 390 382 390 L 272 390 Z"
+        fill="url(#pageGradient)"
+        filter="url(#dropShadow)"/>
+
+  <!-- Center spine/binding -->
+  <rect x="240" y="130" width="32" height="260"
+        fill="url(#livebookGradient)"
+        opacity="0.3"/>
+
+  <!-- Markdown symbol on left page -->
+  <text x="180" y="220"
+        font-family="Monaco, Courier, monospace"
+        font-size="60"
+        font-weight="bold"
+        fill="url(#livebookGradient)"
+        text-anchor="middle">#</text>
+
+  <!-- Lines representing text on left page -->
+  <line x1="145" y1="250" x2="215" y2="250" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/>
+  <line x1="145" y1="275" x2="215" y2="275" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/>
+  <line x1="145" y1="300" x2="195" y2="300" stroke="#d8b4fe" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Chevron on right page (markdown indicator) -->
+  <path d="M 310 200 L 330 240 L 350 200"
+        stroke="url(#livebookGradient)"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        fill="none"/>
+
+  <!-- Lines representing rendered text on right page -->
+  <line x1="297" y1="270" x2="367" y2="270" stroke="#f0abfc" stroke-width="3" stroke-linecap="round"/>
+  <line x1="297" y1="295" x2="367" y2="295" stroke="#f0abfc" stroke-width="3" stroke-linecap="round"/>
+  <line x1="297" y1="320" x2="347" y2="320" stroke="#f0abfc" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Subtle highlight glow on pages -->
+  <ellipse cx="256" cy="150" rx="100" ry="20"
+           fill="white"
+           opacity="0.3"/>
+</svg>
