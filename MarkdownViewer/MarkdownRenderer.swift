@@ -501,28 +501,6 @@ struct MarkdownRenderer {
             --selection-bg: rgba(149, 92, 31, 0.2);
         }
 
-        /* Lavender theme - soft warm purple */
-        body[data-theme="lavender"] {
-            --bg-color: #F5F3FF;
-            --text-primary: #2E1065;
-            --text-secondary: #6B7280;
-            --text-tertiary: #9CA3AF;
-            --border-subtle: #E9D5FF;
-            --border-strong: #DDD6FE;
-            --code-bg: #EDE9FE;
-            --code-text: #2E1065;
-            --blockquote-bg: #EDE9FE;
-            --blockquote-border: #C4B5FD;
-            --link-color: #7C3AED;
-            --link-hover: #6D28D9;
-            --heading-color: #2E1065;
-            --table-header-bg: #EDE9FE;
-            --table-hover: #F5F3FF;
-            --checkbox-border: #C4B5FD;
-            --checkbox-checked: #7C3AED;
-            --selection-bg: rgba(124, 58, 237, 0.15);
-        }
-
         /* OneDark theme */
         body[data-theme="onedark"] {
             --bg-color: #282c34;

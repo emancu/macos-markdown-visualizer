@@ -6,7 +6,6 @@ enum AppTheme: String, CaseIterable {
     case light = "Light"
     case dark = "Dark"
     case sand = "Sand"
-    case lavender = "Lavender"
     case onedark = "OneDark"
     case onedarkLight = "OneDark Light"
     case catppuccinFrappe = "Catppuccin Frappé"
@@ -41,8 +40,6 @@ class ThemeManager: ObservableObject {
             return "dark"
         case .sand:
             return "sand"
-        case .lavender:
-            return "lavender"
         case .onedark:
             return "onedark"
         case .onedarkLight:
