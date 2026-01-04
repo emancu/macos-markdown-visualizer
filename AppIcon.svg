@@ -17,17 +17,30 @@
     <rect x="125" y="90" width="262" height="8" rx="4" fill="rgba(255,255,255,0.5)"/>
     <rect x="145" y="120" width="222" height="272" rx="6" fill="none" stroke="rgba(139,92,246,0.25)" stroke-width="2"/>
 
-    <g opacity="0.35">
-      <rect x="165" y="150" width="100" height="12" rx="6" fill="#7c3aed"/>
-      <rect x="165" y="182" width="180" height="8" rx="4" fill="#8b5cf6"/>
-      <rect x="165" y="206" width="155" height="8" rx="4" fill="#8b5cf6"/>
-      <rect x="165" y="230" width="170" height="8" rx="4" fill="#8b5cf6"/>
-      <rect x="165" y="254" width="140" height="8" rx="4" fill="#8b5cf6"/>
+    <!-- Heading with # -->
+    <g opacity="0.55">
+      <text x="165" y="160" font-family="SF Mono, Menlo, monospace" font-size="18" font-weight="600" fill="#7c3aed">#</text>
+      <rect x="185" y="146" width="95" height="13" rx="6" fill="#7c3aed"/>
+    </g>
+
+    <!-- Text lines first -->
+    <g opacity="0.4">
+      <rect x="165" y="178" width="180" height="9" rx="4" fill="#8b5cf6"/>
+      <rect x="165" y="201" width="150" height="9" rx="4" fill="#8b5cf6"/>
+      <rect x="165" y="224" width="165" height="9" rx="4" fill="#8b5cf6"/>
+      <rect x="165" y="247" width="130" height="9" rx="4" fill="#8b5cf6"/>
+    </g>
+
+    <!-- Code block after text -->
+    <rect x="165" y="275" width="180" height="55" rx="6" fill="rgba(139,92,246,0.12)" stroke="rgba(139,92,246,0.25)" stroke-width="1.5"/>
+    <g opacity="0.55">
+      <text x="177" y="299" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#7c3aed">const author = "emancu"</text>
+      <text x="177" y="319" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#7c3aed">render(markdown)</text>
     </g>
 
     <!-- .md at bottom right -->
     <text x="340" y="380" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif"
-          font-size="56" font-weight="600"
+          font-size="50" font-weight="600"
           fill="rgba(139,92,246,0.75)" text-anchor="end">.md</text>
   </g>
 </svg>
