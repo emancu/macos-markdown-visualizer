@@ -14,6 +14,10 @@ struct MarkdownWebView: NSViewRepresentable {
         let config = WKWebViewConfiguration()
         config.preferences.setValue(true, forKey: "developerExtrasEnabled")
 
+        // Allow loading external resources (needed for Mermaid CDN)
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
+        config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+
         // Add message handler for checkbox toggles
         config.userContentController.add(context.coordinator, name: "checkboxToggle")
 
@@ -29,7 +33,8 @@ struct MarkdownWebView: NSViewRepresentable {
 
     func updateNSView(_ webView: WKWebView, context: Context) {
         let html = MarkdownRenderer.renderToHTML(markdown, theme: theme)
-        webView.loadHTMLString(html, baseURL: nil)
+        // Use https baseURL to allow loading CDN resources
+        webView.loadHTMLString(html, baseURL: URL(string: "https://localhost/"))
     }
 
     static func dismantleNSView(_ nsView: WKWebView, coordinator: Coordinator) {

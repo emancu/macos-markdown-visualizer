@@ -80,15 +80,22 @@ struct MarkdownRenderer {
                   let codeRange = Range(match.range(at: 2), in: result) else { continue }
 
             let lang = String(result[langRange]).lowercased()
-            var code = String(result[codeRange])
+            let code = String(result[codeRange])
 
-            // Escape HTML entities in the code content
-            code = code.replacingOccurrences(of: "&", with: "&amp;")
-            code = code.replacingOccurrences(of: "<", with: "&lt;")
-            code = code.replacingOccurrences(of: ">", with: "&gt;")
+            let htmlBlock: String
+            if lang == "mermaid" {
+                // Mermaid diagrams: use div with class, don't escape (Mermaid needs raw syntax)
+                htmlBlock = "<div class=\"mermaid\">\(code)</div>"
+            } else {
+                // Regular code blocks: escape HTML entities
+                var escapedCode = code
+                escapedCode = escapedCode.replacingOccurrences(of: "&", with: "&amp;")
+                escapedCode = escapedCode.replacingOccurrences(of: "<", with: "&lt;")
+                escapedCode = escapedCode.replacingOccurrences(of: ">", with: "&gt;")
 
-            let langClass = lang.isEmpty ? "" : " class=\"language-\(lang)\""
-            let htmlBlock = "<pre><code\(langClass)>\(code)</code></pre>"
+                let langClass = lang.isEmpty ? "" : " class=\"language-\(lang)\""
+                htmlBlock = "<pre><code\(langClass)>\(escapedCode)</code></pre>"
+            }
 
             // Generate unique placeholder (using § symbols to avoid HTML escaping)
             let placeholder = "§§§CODEBLOCK_\(UUID().uuidString)§§§"
@@ -369,7 +376,7 @@ struct MarkdownRenderer {
     }
 
     private static func processParagraphs(_ text: String) -> String {
-        let blockElements = ["<h1", "<h2", "<h3", "<h4", "<h5", "<h6", "<ul", "<ol", "<li", "<blockquote", "<pre", "<hr", "<table", "</ul", "</ol", "</blockquote", "</table", "§§§CODEBLOCK_"]
+        let blockElements = ["<h1", "<h2", "<h3", "<h4", "<h5", "<h6", "<ul", "<ol", "<li", "<blockquote", "<pre", "<hr", "<table", "</ul", "</ol", "</blockquote", "</table", "<div class=\"mermaid\"", "</div>", "§§§CODEBLOCK_"]
         let lines = text.components(separatedBy: "\n")
         var result: [String] = []
         var paragraphBuffer: [String] = []
@@ -408,6 +415,15 @@ struct MarkdownRenderer {
     }
 
     private static func wrapInHTML(_ body: String, theme: String) -> String {
+        // Determine Mermaid theme based on app theme
+        let mermaidTheme: String
+        switch theme {
+        case "dark", "onedark", "catppuccin-frappe":
+            mermaidTheme = "dark"
+        default:
+            mermaidTheme = "default"
+        }
+
         return """
         <!DOCTYPE html>
         <html>
@@ -417,6 +433,7 @@ struct MarkdownRenderer {
             <style>
                 \(css)
             </style>
+            <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
         </head>
         <body data-theme="\(theme)">
             <article class="markdown-body">
@@ -428,6 +445,28 @@ struct MarkdownRenderer {
                     const checked = el.checked;
                     window.webkit.messageHandlers.checkboxToggle.postMessage({line: line, checked: checked});
                 }
+
+                // Initialize Mermaid when ready
+                document.addEventListener('DOMContentLoaded', function() {
+                    if (typeof mermaid !== 'undefined') {
+                        mermaid.initialize({
+                            startOnLoad: false,
+                            theme: '\(mermaidTheme)',
+                            securityLevel: 'loose',
+                            flowchart: { useMaxWidth: true, htmlLabels: true },
+                            sequence: { useMaxWidth: true },
+                            gantt: { useMaxWidth: true }
+                        });
+                        mermaid.run();
+                    }
+                });
+
+                // Fallback: try again after script loads
+                window.addEventListener('load', function() {
+                    if (typeof mermaid !== 'undefined') {
+                        mermaid.run();
+                    }
+                });
             </script>
         </body>
         </html>
@@ -741,6 +780,22 @@ struct MarkdownRenderer {
             font-size: 0.9375rem;
             line-height: 1.6;
             color: var(--code-text);
+        }
+
+        /* Mermaid diagrams */
+        .mermaid {
+            background-color: var(--code-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 0 0 1.5em;
+            border: 1px solid var(--border-subtle);
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
         }
 
         /* Blockquotes */
