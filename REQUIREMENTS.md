@@ -64,4 +64,17 @@
 - SwiftUI for app structure
 - WKWebView for rendered HTML (via NSViewRepresentable)
 - NSTextView for raw text (via NSViewRepresentable)
-- Conditional rendering (one view at a time)
+- Both views in memory with opacity toggle for instant switching
+
+### NFR4: Window Size
+- New windows should have A4-ish proportions as default size
+
+## Future Improvements
+
+### Session Restoration (like TextMate)
+- On quit: remember all currently open file windows (position + size)
+- On launch: restore previously open files (if they still exist on disk)
+- If a window is closed before quitting → don't restore that file
+- Consider making this an option in preferences
+- Reference: TextMate's session behavior
+- Restored windows should remember their position and size from last session
