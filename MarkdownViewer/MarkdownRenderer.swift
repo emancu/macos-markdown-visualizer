@@ -20,7 +20,13 @@ struct MarkdownRenderer {
         // Inline code (process before other formatting to protect backtick content)
         result = processInlineCode(result)
 
-        // Headers
+        // Setext-style headers (must be processed before ATX headers and HR)
+        // H1: text followed by line of ===
+        result = result.replacingOccurrences(of: "(?m)^(.+)\\n={2,}\\s*$", with: "<h1>$1</h1>", options: .regularExpression)
+        // H2: text followed by line of --- (but not standalone --- which is HR)
+        result = result.replacingOccurrences(of: "(?m)^(.+)\\n-{2,}\\s*$", with: "<h2>$1</h2>", options: .regularExpression)
+
+        // ATX-style Headers
         result = result.replacingOccurrences(of: "(?m)^###### (.+)$", with: "<h6>$1</h6>", options: .regularExpression)
         result = result.replacingOccurrences(of: "(?m)^##### (.+)$", with: "<h5>$1</h5>", options: .regularExpression)
         result = result.replacingOccurrences(of: "(?m)^#### (.+)$", with: "<h4>$1</h4>", options: .regularExpression)
