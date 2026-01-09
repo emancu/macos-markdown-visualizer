@@ -667,13 +667,18 @@ struct MarkdownRenderer {
         }
 
         /* Raw Markdown View */
+        .markdown-body:has(.raw-markdown) {
+            max-width: none;
+            padding: 20px 40px;
+        }
+
         .raw-markdown {
             font-family: 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
             font-size: 14px;
             line-height: 1.6;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            padding: 40px;
+            white-space: pre;
+            overflow-x: auto;
+            padding: 0;
             margin: 0;
             background: transparent;
             color: var(--text-primary);
