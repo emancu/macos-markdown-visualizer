@@ -36,6 +36,11 @@ struct MarkdownWebView: NSViewRepresentable {
         let html = showRaw
             ? MarkdownRenderer.renderRawToHTML(markdown, theme: theme)
             : MarkdownRenderer.renderToHTML(markdown, theme: theme)
+
+        // Only reload if content actually changed
+        guard html != context.coordinator.lastLoadedHTML else { return }
+        context.coordinator.lastLoadedHTML = html
+
         // Use https baseURL to allow loading CDN resources
         webView.loadHTMLString(html, baseURL: URL(string: "https://localhost/"))
     }
@@ -51,6 +56,7 @@ struct MarkdownWebView: NSViewRepresentable {
         let onCheckboxToggle: (Int, Bool) -> Void
         weak var userContentController: WKUserContentController?
         private var isCleanedUp = false
+        var lastLoadedHTML: String?
 
         init(onCheckboxToggle: @escaping (Int, Bool) -> Void) {
             self.onCheckboxToggle = onCheckboxToggle

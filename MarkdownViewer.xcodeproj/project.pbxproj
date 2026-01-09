@@ -13,6 +13,7 @@
 		E81234560004 /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550004 /* WebView.swift */; };
 		E81234560005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E81234550005 /* Assets.xcassets */; };
 		E81234560008 /* ThemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550008 /* ThemeManager.swift */; };
+		E81234560009 /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E81234550009 /* SessionManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +26,7 @@
 		E81234550006 /* MarkdownViewer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MarkdownViewer.entitlements; sourceTree = "<group>"; };
 		E81234550007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E81234550008 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
+		E81234550009 /* SessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +56,7 @@
 				E81234550003 /* MarkdownRenderer.swift */,
 				E81234550004 /* WebView.swift */,
 				E81234550008 /* ThemeManager.swift */,
+				E81234550009 /* SessionManager.swift */,
 				E81234550005 /* Assets.xcassets */,
 				E81234550006 /* MarkdownViewer.entitlements */,
 				E81234550007 /* Info.plist */,
@@ -143,6 +146,7 @@
 				E81234560003 /* MarkdownRenderer.swift in Sources */,
 				E81234560004 /* WebView.swift in Sources */,
 				E81234560008 /* ThemeManager.swift in Sources */,
+				E81234560009 /* SessionManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -2,14 +2,16 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @StateObject private var documentState: DocumentState
+    @StateObject private var documentState = DocumentState()
     @ObservedObject private var themeManager = ThemeManager.shared
     @Environment(\.colorScheme) private var colorScheme
     @State private var isTargeted = false
     @State private var showRawMarkdown = false
 
+    let initialURL: URL?
+
     init(initialURL: URL? = nil) {
-        _documentState = StateObject(wrappedValue: DocumentState(url: initialURL))
+        self.initialURL = initialURL
     }
 
     var body: some View {
@@ -42,6 +44,12 @@ struct ContentView: View {
         }
         .focusedValue(\.reloadFile) {
             documentState.reloadFile()
+        }
+        .background(WindowAccessor(fileURL: documentState.fileURL))
+        .task(id: initialURL) {
+            if let url = initialURL, documentState.fileURL == nil {
+                documentState.loadFile(url: url)
+            }
         }
     }
 
@@ -85,5 +93,33 @@ struct WelcomeView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(NSColor.textBackgroundColor))
+    }
+}
+
+// MARK: - Window Accessor for Session Tracking
+
+struct WindowAccessor: NSViewRepresentable {
+    let fileURL: URL?
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            guard let window = nsView.window, let url = fileURL else { return }
+
+            // Register with tracker
+            WindowTracker.shared.register(window: window, fileURL: url)
+
+            // Set window title
+            window.title = url.lastPathComponent
+
+            // Apply pending frame from session restoration
+            if let pendingFrame = SessionManager.shared.getPendingFrame(for: url) {
+                window.setFrame(pendingFrame, display: true)
+            }
+        }
     }
 }
