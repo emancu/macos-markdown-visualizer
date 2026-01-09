@@ -1,6 +1,6 @@
 import SwiftUI
 
-// FocusedValue for per-window toggle (only affects focused window)
+// FocusedValue for per-window toggle
 struct ToggleRawMarkdownKey: FocusedValueKey {
     typealias Value = () -> Void
 }
@@ -22,35 +22,8 @@ extension FocusedValues {
     }
 }
 
-extension Notification.Name {
-    static let openMarkdownFile = Notification.Name("openMarkdownFile")
-}
-
-class AppDelegate: NSObject, NSApplicationDelegate {
-    // Store URLs that arrive before SwiftUI is ready
-    static var pendingURLs: [URL] = []
-    static var isReady = false
-
-    func application(_ application: NSApplication, open urls: [URL]) {
-        let mdURLs = urls.filter {
-            $0.pathExtension.lowercased() == "md" || $0.pathExtension.lowercased() == "markdown"
-        }
-
-        if AppDelegate.isReady {
-            // App is ready, post notifications immediately
-            for url in mdURLs {
-                NotificationCenter.default.post(name: .openMarkdownFile, object: url)
-            }
-        } else {
-            // Store for later processing
-            AppDelegate.pendingURLs.append(contentsOf: mdURLs)
-        }
-    }
-}
-
 @main
 struct MarkdownViewerApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openWindow) private var openWindow
     @StateObject private var themeManager = ThemeManager.shared
     @FocusedValue(\.toggleRawMarkdown) var toggleRawMarkdown
@@ -59,19 +32,6 @@ struct MarkdownViewerApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .onAppear {
-                    // Mark app as ready and process any pending URLs
-                    AppDelegate.isReady = true
-                    for url in AppDelegate.pendingURLs {
-                        openWindow(id: "document", value: url)
-                    }
-                    AppDelegate.pendingURLs.removeAll()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: .openMarkdownFile)) { notification in
-                    if let url = notification.object as? URL {
-                        openWindow(id: "document", value: url)
-                    }
-                }
         }
         .commands {
             CommandGroup(replacing: .newItem) {
@@ -120,11 +80,6 @@ struct MarkdownViewerApp: App {
 
         WindowGroup(id: "main") {
             ContentView()
-                .onReceive(NotificationCenter.default.publisher(for: .openMarkdownFile)) { notification in
-                    if let url = notification.object as? URL {
-                        openWindow(id: "document", value: url)
-                    }
-                }
         }
 
         WindowGroup(id: "document", for: URL.self) { $url in

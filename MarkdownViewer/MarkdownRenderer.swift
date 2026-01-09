@@ -6,6 +6,17 @@ struct MarkdownRenderer {
         return wrapInHTML(htmlBody, theme: theme)
     }
 
+    static func renderRawToHTML(_ markdown: String, theme: String = "light") -> String {
+        // Escape HTML entities
+        let escaped = markdown
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+
+        // Wrap in <pre> with monospace styling
+        return wrapInHTML("<pre class=\"raw-markdown\">\(escaped)</pre>", theme: theme)
+    }
+
     private static func parseMarkdown(_ markdown: String) -> String {
         // Extract code blocks and replace with placeholders to protect them from markdown processing
         var codeBlocks: [String: String] = [:]
@@ -20,13 +31,7 @@ struct MarkdownRenderer {
         // Inline code (process before other formatting to protect backtick content)
         result = processInlineCode(result)
 
-        // Setext-style headers (must be processed before ATX headers and HR)
-        // H1: text followed by line of ===
-        result = result.replacingOccurrences(of: "(?m)^(.+)\\n={2,}\\s*$", with: "<h1>$1</h1>", options: .regularExpression)
-        // H2: text followed by line of --- (but not standalone --- which is HR)
-        result = result.replacingOccurrences(of: "(?m)^(.+)\\n-{2,}\\s*$", with: "<h2>$1</h2>", options: .regularExpression)
-
-        // ATX-style Headers
+        // Headers
         result = result.replacingOccurrences(of: "(?m)^###### (.+)$", with: "<h6>$1</h6>", options: .regularExpression)
         result = result.replacingOccurrences(of: "(?m)^##### (.+)$", with: "<h5>$1</h5>", options: .regularExpression)
         result = result.replacingOccurrences(of: "(?m)^#### (.+)$", with: "<h4>$1</h4>", options: .regularExpression)
@@ -659,6 +664,19 @@ struct MarkdownRenderer {
             max-width: 680px;
             margin: 0 auto;
             padding: 60px 40px 120px;
+        }
+
+        /* Raw Markdown View */
+        .raw-markdown {
+            font-family: 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            padding: 40px;
+            margin: 0;
+            background: transparent;
+            color: var(--text-primary);
         }
 
         /* Typography Rhythm */

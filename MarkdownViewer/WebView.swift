@@ -4,6 +4,7 @@ import WebKit
 struct MarkdownWebView: NSViewRepresentable {
     let markdown: String
     let theme: String
+    let showRaw: Bool
     let onCheckboxToggle: (Int, Bool) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -32,7 +33,9 @@ struct MarkdownWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
-        let html = MarkdownRenderer.renderToHTML(markdown, theme: theme)
+        let html = showRaw
+            ? MarkdownRenderer.renderRawToHTML(markdown, theme: theme)
+            : MarkdownRenderer.renderToHTML(markdown, theme: theme)
         // Use https baseURL to allow loading CDN resources
         webView.loadHTMLString(html, baseURL: URL(string: "https://localhost/"))
     }
