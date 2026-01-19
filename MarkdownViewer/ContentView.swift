@@ -7,11 +7,19 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var isTargeted = false
     @State private var showRawMarkdown = false
+    @State private var windowTheme: AppTheme  // Per-window theme
 
     let initialURL: URL?
 
     init(initialURL: URL? = nil) {
         self.initialURL = initialURL
+        // Initialize with current global theme
+        _windowTheme = State(initialValue: ThemeManager.shared.currentTheme)
+    }
+
+    // Resolved theme for rendering
+    private var effectiveTheme: String {
+        return ThemeManager.shared.resolveTheme(for: windowTheme, systemColorScheme: colorScheme)
     }
 
     var body: some View {
@@ -21,7 +29,7 @@ struct ContentView: View {
             } else {
                 MarkdownWebView(
                     markdown: documentState.markdownContent,
-                    theme: themeManager.resolveTheme(systemColorScheme: colorScheme),
+                    theme: effectiveTheme,
                     showRaw: showRawMarkdown
                 ) { line, checked in
                     documentState.toggleCheckbox(line: line, checked: checked)
@@ -45,10 +53,16 @@ struct ContentView: View {
         .focusedValue(\.reloadFile) {
             documentState.reloadFile()
         }
+        .focusedSceneValue(\.windowTheme, $windowTheme)
         .background(WindowAccessor(fileURL: documentState.fileURL))
         .task(id: initialURL) {
             if let url = initialURL, documentState.fileURL == nil {
                 documentState.loadFile(url: url)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .applyThemeToAllWindows)) { notification in
+            if let theme = notification.object as? AppTheme {
+                windowTheme = theme
             }
         }
     }

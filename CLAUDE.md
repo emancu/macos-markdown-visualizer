@@ -27,11 +27,13 @@ Key insight: Code blocks are extracted first using placeholder tokens (`§§§CO
 
 ### Theme System
 
-- `ThemeManager.swift` - Singleton managing current theme
+- `ThemeManager.swift` - Singleton managing global default theme
+- **Per-window themes**: Each window can override the global theme
 - Themes defined in CSS using `body[data-theme="theme-name"]` selectors
-- 8 themes: System, Light, Dark, Sand, OneDark, OneDark Light, Catppuccin Frappé, Catppuccin Latte
+- 10 themes: System, Light, Dark, Sand, Catppuccin Frappé, Catppuccin Latte, Nord, Snow Storm, Aurora, Aurora Light
 - Theme menu is a top-level menu item (not under View)
-- Keyboard shortcuts: `Cmd+Option+0-7`
+- Keyboard shortcuts: `Cmd+Option+0-9`
+- Theme menu acts on **focused window** (per-window) or **global default** (if no window focused)
 
 ### Key Files
 
@@ -109,6 +111,8 @@ Decision: Use [QLMarkdown](https://github.com/sbarex/QLMarkdown) (`brew install 
 
 - **Mermaid diagrams** - Detect `mermaid` code blocks, render via mermaid.js CDN
 - **Syntax highlighting** - Consider highlight.js for code blocks
+- **A4 default window size** - CMD+N should open windows with A4 portrait proportions (~700×990). SwiftUI's `.defaultSize()` doesn't reliably work; may need AppKit-level window configuration
+- **CMD+O replaces content** - When pressing CMD+O in a focused window, load the file into that window instead of opening a new one. Requires proper `@FocusedValue` timing with `NSOpenPanel` modal
 
 ## Future Considerations
 

@@ -429,7 +429,7 @@ struct MarkdownRenderer {
         // Determine Mermaid theme based on app theme
         let mermaidTheme: String
         switch theme {
-        case "dark", "onedark", "catppuccin-frappe":
+        case "dark", "catppuccin-frappe", "nord", "aurora":
             mermaidTheme = "dark"
         default:
             mermaidTheme = "default"
@@ -637,6 +637,152 @@ struct MarkdownRenderer {
             --checkbox-border: #9ca0b0;
             --checkbox-checked: #40a02b;
             --selection-bg: rgba(30, 102, 245, 0.15);
+        }
+
+        /* Nord theme - Arctic, north-bluish palette (dark) */
+        body[data-theme="nord"] {
+            --bg-color: #2e3440;
+            --text-primary: #eceff4;
+            --text-secondary: #d8dee9;
+            --text-tertiary: #e5e9f0;
+            --border-subtle: #3b4252;
+            --border-strong: #4c566a;
+            --code-bg: #3b4252;
+            --code-text: #eceff4;
+            --blockquote-bg: #3b4252;
+            --blockquote-border: #88c0d0;
+            --link-color: #88c0d0;
+            --link-hover: #8fbcbb;
+            --heading-color: #81a1c1;
+            --table-header-bg: #3b4252;
+            --table-hover: #434c5e;
+            --checkbox-border: #4c566a;
+            --checkbox-checked: #a3be8c;
+            --selection-bg: rgba(136, 192, 208, 0.25);
+        }
+
+        /* Snow Storm - Light theme with clean, bright Snow Storm palette */
+        body[data-theme="snow-storm"] {
+            --bg-color: #eceff4;
+            --text-primary: #2e3440;
+            --text-secondary: #3b4252;
+            --text-tertiary: #434c5e;
+            --border-subtle: #d8dee9;
+            --border-strong: #e5e9f0;
+            --code-bg: #e5e9f0;
+            --code-text: #2e3440;
+            --blockquote-bg: #e5e9f0;
+            --blockquote-border: #5e81ac;
+            --link-color: #5e81ac;
+            --link-hover: #81a1c1;
+            --heading-color: #5e81ac;
+            --table-header-bg: #d8dee9;
+            --table-hover: #e5e9f0;
+            --checkbox-border: #4c566a;
+            --checkbox-checked: #a3be8c;
+            --selection-bg: rgba(94, 129, 172, 0.2);
+        }
+
+        /* Aurora - Vibrant multi-colored theme like northern lights */
+        body[data-theme="aurora"] {
+            --bg-color: #1a1b26;
+            --text-primary: #e0e0e0;
+            --text-secondary: #c0c0c0;
+            --text-tertiary: #a0a0a0;
+            --border-subtle: #2a2b36;
+            --border-strong: #3a3b46;
+            --code-bg: #242530;
+            --code-text: #f9e2af;
+            --blockquote-bg: #242530;
+            --blockquote-border: #b48ead;
+            --link-color: #89b4fa;
+            --link-hover: #74c7ec;
+            --heading-color: #cba6f7;
+            --table-header-bg: #2a2b36;
+            --table-hover: #3a3b46;
+            --checkbox-border: #4a4b56;
+            --checkbox-checked: #a6e3a1;
+            --selection-bg: rgba(203, 166, 247, 0.25);
+        }
+
+        /* Aurora theme - Multi-colored headings like northern lights */
+        body[data-theme="aurora"] h1 {
+            color: #cba6f7; /* Purple/Mauve - Primary aurora wave */
+        }
+
+        body[data-theme="aurora"] h2 {
+            color: #94e2d5; /* Teal - Secondary wave */
+        }
+
+        body[data-theme="aurora"] h3 {
+            color: #a6e3a1; /* Green - Tertiary wave */
+        }
+
+        body[data-theme="aurora"] h4 {
+            color: #f9e2af; /* Yellow - Fourth wave */
+        }
+
+        body[data-theme="aurora"] h5 {
+            color: #f5c2e7; /* Pink - Fifth wave */
+        }
+
+        body[data-theme="aurora"] h6 {
+            color: #89b4fa; /* Blue - Subtle wave */
+        }
+
+        body[data-theme="aurora"] strong {
+            color: #fab387; /* Orange for bold text */
+        }
+
+        /* Aurora Light - Vibrant multi-colored light theme */
+        body[data-theme="aurora-light"] {
+            --bg-color: #ffffff;
+            --text-primary: #2e3440;
+            --text-secondary: #4c566a;
+            --text-tertiary: #5e6c7a;
+            --border-subtle: #e5e9f0;
+            --border-strong: #d8dee9;
+            --code-bg: #f5f7fa;
+            --code-text: #d08770;
+            --blockquote-bg: #f5f7fa;
+            --blockquote-border: #8e5996;
+            --link-color: #5b8fd9;
+            --link-hover: #3a7bc8;
+            --heading-color: #8e5996;
+            --table-header-bg: #e5e9f0;
+            --table-hover: #eceff4;
+            --checkbox-border: #9ca0b0;
+            --checkbox-checked: #6ba653;
+            --selection-bg: rgba(142, 89, 150, 0.2);
+        }
+
+        /* Aurora Light theme - Multi-colored headings for light background */
+        body[data-theme="aurora-light"] h1 {
+            color: #8e5996; /* Purple/Mauve - Primary aurora wave */
+        }
+
+        body[data-theme="aurora-light"] h2 {
+            color: #3d9a8e; /* Teal - Secondary wave */
+        }
+
+        body[data-theme="aurora-light"] h3 {
+            color: #6ba653; /* Green - Tertiary wave */
+        }
+
+        body[data-theme="aurora-light"] h4 {
+            color: #d08770; /* Orange - Fourth wave */
+        }
+
+        body[data-theme="aurora-light"] h5 {
+            color: #d45d9c; /* Pink - Fifth wave */
+        }
+
+        body[data-theme="aurora-light"] h6 {
+            color: #5b8fd9; /* Blue - Subtle wave */
+        }
+
+        body[data-theme="aurora-light"] strong {
+            color: #c76b45; /* Darker orange for bold text on light */
         }
 
         * {

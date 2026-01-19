@@ -6,10 +6,12 @@ enum AppTheme: String, CaseIterable {
     case light = "Light"
     case dark = "Dark"
     case sand = "Sand"
-    case onedark = "OneDark"
-    case onedarkLight = "OneDark Light"
     case catppuccinFrappe = "Catppuccin Frappé"
     case catppuccinLatte = "Catppuccin Latte"
+    case nord = "Nord"
+    case snowStorm = "Snow Storm"
+    case aurora = "Aurora"
+    case auroraLight = "Aurora Light"
 
     var storageKey: String {
         return rawValue.lowercased()
@@ -31,7 +33,11 @@ class ThemeManager: ObservableObject {
     }
 
     func resolveTheme(systemColorScheme: ColorScheme) -> String {
-        switch currentTheme {
+        return resolveTheme(for: currentTheme, systemColorScheme: systemColorScheme)
+    }
+
+    func resolveTheme(for theme: AppTheme, systemColorScheme: ColorScheme) -> String {
+        switch theme {
         case .system:
             return systemColorScheme == .dark ? "dark" : "light"
         case .light:
@@ -40,14 +46,18 @@ class ThemeManager: ObservableObject {
             return "dark"
         case .sand:
             return "sand"
-        case .onedark:
-            return "onedark"
-        case .onedarkLight:
-            return "onedark-light"
         case .catppuccinFrappe:
             return "catppuccin-frappe"
         case .catppuccinLatte:
             return "catppuccin-latte"
+        case .nord:
+            return "nord"
+        case .snowStorm:
+            return "snow-storm"
+        case .aurora:
+            return "aurora"
+        case .auroraLight:
+            return "aurora-light"
         }
     }
 }

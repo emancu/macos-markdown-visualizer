@@ -1,5 +1,11 @@
 import SwiftUI
 
+// MARK: - Notifications
+
+extension Notification.Name {
+    static let applyThemeToAllWindows = Notification.Name("applyThemeToAllWindows")
+}
+
 // MARK: - Window Tracking for Session Restoration
 
 class WindowTracker: ObservableObject {
@@ -27,6 +33,15 @@ class WindowTracker: ObservableObject {
 // MARK: - App Delegate for Lifecycle
 
 class AppDelegate: NSObject, NSApplicationDelegate {
+    // Pre-loaded session (loaded before windows appear)
+    var sessionToRestore: [WindowState] = []
+    var hasRestoredSession = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Load session BEFORE any windows are created
+        sessionToRestore = SessionManager.shared.restore()
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         // Save session on quit
         let windows = WindowTracker.shared.getOpenWindows()
@@ -46,6 +61,11 @@ struct ReloadFileKey: FocusedValueKey {
     typealias Value = () -> Void
 }
 
+// FocusedSceneValue for per-window theme (scene-level, not view-level focus)
+struct WindowThemeKey: FocusedValueKey {
+    typealias Value = Binding<AppTheme>
+}
+
 extension FocusedValues {
     var toggleRawMarkdown: (() -> Void)? {
         get { self[ToggleRawMarkdownKey.self] }
@@ -56,6 +76,11 @@ extension FocusedValues {
         get { self[ReloadFileKey.self] }
         set { self[ReloadFileKey.self] = newValue }
     }
+
+    var windowTheme: Binding<AppTheme>? {
+        get { self[WindowThemeKey.self] }
+        set { self[WindowThemeKey.self] = newValue }
+    }
 }
 
 @main
@@ -65,6 +90,7 @@ struct MarkdownViewerApp: App {
     @StateObject private var themeManager = ThemeManager.shared
     @FocusedValue(\.toggleRawMarkdown) var toggleRawMarkdown
     @FocusedValue(\.reloadFile) var reloadFile
+    @FocusedValue(\.windowTheme) var windowTheme  // Reads from focusedSceneValue in ContentView
 
     var body: some Scene {
         WindowGroup {
@@ -103,11 +129,18 @@ struct MarkdownViewerApp: App {
             CommandMenu("Theme") {
                 ForEach(AppTheme.allCases, id: \.self) { theme in
                     Button {
-                        themeManager.currentTheme = theme
+                        if let windowTheme = windowTheme {
+                            // Set theme for focused window
+                            windowTheme.wrappedValue = theme
+                        } else {
+                            // No focused window, set default for new windows
+                            themeManager.currentTheme = theme
+                        }
                     } label: {
                         HStack {
                             Text(theme.rawValue)
-                            if themeManager.currentTheme == theme {
+                            let currentTheme = windowTheme?.wrappedValue ?? themeManager.currentTheme
+                            if currentTheme == theme {
                                 Spacer()
                                 Image(systemName: "checkmark")
                             }
@@ -115,6 +148,17 @@ struct MarkdownViewerApp: App {
                     }
                     .keyboardShortcut(keyEquivalent(for: theme), modifiers: [.command, .option])
                 }
+
+                Divider()
+
+                Button("Apply to All Windows") {
+                    guard let theme = windowTheme?.wrappedValue else { return }
+                    // Update global default for new windows
+                    themeManager.currentTheme = theme
+                    // Apply to all open windows by posting notification
+                    NotificationCenter.default.post(name: .applyThemeToAllWindows, object: theme)
+                }
+                .disabled(windowTheme == nil)
             }
         }
 
@@ -146,36 +190,32 @@ struct MarkdownViewerApp: App {
         case .light: return "1"
         case .dark: return "2"
         case .sand: return "3"
-        case .onedark: return "4"
-        case .onedarkLight: return "5"
-        case .catppuccinFrappe: return "6"
-        case .catppuccinLatte: return "7"
+        case .catppuccinFrappe: return "4"
+        case .catppuccinLatte: return "5"
+        case .nord: return "6"
+        case .snowStorm: return "7"
+        case .aurora: return "8"
+        case .auroraLight: return "9"
         }
     }
 
-    @State private var hasRestoredSession = false
-
     private func restoreSessionIfNeeded() {
-        guard !hasRestoredSession else { return }
-        hasRestoredSession = true
+        // Use pre-loaded session from AppDelegate (loaded before windows appeared)
+        guard !appDelegate.hasRestoredSession else { return }
+        guard !appDelegate.sessionToRestore.isEmpty else { return }
+        appDelegate.hasRestoredSession = true
 
-        // Delay to let the initial window settle
+        // Capture the initial empty window before opening restored windows
+        let initialWindow = NSApp.windows.first { $0.title == "MarkdownViewer" || $0.title == "" }
+
+        // Open each saved file using SwiftUI's openWindow
+        for windowState in appDelegate.sessionToRestore {
+            openWindow(id: "document", value: windowState.fileURL)
+        }
+
+        // Close the initial empty window after restored windows are opening
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            let savedWindows = SessionManager.shared.restore()
-            guard !savedWindows.isEmpty else { return }
-
-            // Remember the initial empty window to close it later
-            let initialWindow = NSApp.windows.first { $0.title == "MarkdownViewer" || $0.title == "" }
-
-            // Open each saved file
-            for windowState in savedWindows {
-                openWindow(id: "document", value: windowState.fileURL)
-            }
-
-            // Close the initial empty window after restored windows are open
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                initialWindow?.close()
-            }
+            initialWindow?.close()
         }
     }
 }
