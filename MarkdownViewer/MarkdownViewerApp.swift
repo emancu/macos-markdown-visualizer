@@ -4,6 +4,7 @@ import SwiftUI
 
 extension Notification.Name {
     static let applyThemeToAllWindows = Notification.Name("applyThemeToAllWindows")
+    static let openFilesFromSystem = Notification.Name("openFilesFromSystem")
 }
 
 // MARK: - Window Tracking for Session Restoration
@@ -46,6 +47,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Save session on quit
         let windows = WindowTracker.shared.getOpenWindows()
         SessionManager.shared.save(windows: windows)
+    }
+
+    /// Called by macOS when files are opened via Finder double-click, `open` CLI, or drag onto dock icon
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let markdownURLs = urls.filter {
+            ["md", "markdown"].contains($0.pathExtension.lowercased())
+        }
+        guard !markdownURLs.isEmpty else { return }
+        NotificationCenter.default.post(name: .openFilesFromSystem, object: markdownURLs)
     }
 }
 
@@ -97,6 +107,12 @@ struct MarkdownViewerApp: App {
             ContentView()
                 .onAppear {
                     restoreSessionIfNeeded()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .openFilesFromSystem)) { notification in
+                    guard let urls = notification.object as? [URL] else { return }
+                    for url in urls {
+                        openWindow(id: "document", value: url)
+                    }
                 }
         }
         .commands {

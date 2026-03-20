@@ -9,6 +9,7 @@ DerivedData/
 xcuserdata/
 
 # Build artifacts
+dist/
 *.app
 *.ipa
 *.dSYM.zip
