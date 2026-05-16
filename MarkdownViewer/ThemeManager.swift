@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import Combine
 
 enum AppTheme: String, CaseIterable {
@@ -27,9 +28,41 @@ class ThemeManager: ObservableObject {
         }
     }
 
+    // Per-window initial theme (consumed once by ContentView on first render).
+    // Keyed by ObjectIdentifier of the NSWindow.
+    private var pendingWindowThemes: [ObjectIdentifier: AppTheme] = [:]
+
+    // Live per-window theme tracking — kept in sync by ContentView so the
+    // SessionManager can persist it on quit.
+    private var activeWindowThemes: [ObjectIdentifier: AppTheme] = [:]
+
+    func setActiveTheme(_ theme: AppTheme, for window: NSWindow) {
+        activeWindowThemes[ObjectIdentifier(window)] = theme
+    }
+
+    func activeTheme(for window: NSWindow) -> AppTheme? {
+        return activeWindowThemes[ObjectIdentifier(window)]
+    }
+
+    func clearActiveTheme(for window: NSWindow) {
+        activeWindowThemes.removeValue(forKey: ObjectIdentifier(window))
+    }
+
     private init() {
         let stored = UserDefaults.standard.string(forKey: "selectedTheme") ?? "system"
         self.currentTheme = AppTheme.allCases.first { $0.storageKey == stored } ?? .system
+    }
+
+    func setPendingTheme(_ theme: AppTheme, for window: NSWindow) {
+        pendingWindowThemes[ObjectIdentifier(window)] = theme
+    }
+
+    func consumePendingTheme(for window: NSWindow) -> AppTheme? {
+        return pendingWindowThemes.removeValue(forKey: ObjectIdentifier(window))
+    }
+
+    static func theme(forStorageKey key: String) -> AppTheme? {
+        return AppTheme.allCases.first { $0.storageKey == key }
     }
 
     func resolveTheme(systemColorScheme: ColorScheme) -> String {
