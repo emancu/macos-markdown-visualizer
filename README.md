@@ -27,15 +27,14 @@ Download the latest `MarkdownViewer.zip` from [Releases](https://github.com/eman
 
 ## Build from source
 
-Requires `rsvg-convert` (for the icon):
-
 ```bash
-brew install librsvg
 ./build.sh
 ```
 
-The script regenerates the icon, copies `Info.plist`, and compiles a release binary
-into `build/MarkdownViewer.app`. Install with:
+Uses only system tools (`swiftc`, `iconutil`). The icon PNGs are committed to
+the repo; `librsvg` is only needed if you want to regenerate them from
+`AppIcon.svg` (`brew install librsvg`). The script copies `Info.plist` and
+compiles a release binary into `build/MarkdownViewer.app`. Install with:
 
 ```bash
 cp -R build/MarkdownViewer.app /Applications/
