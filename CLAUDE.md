@@ -50,12 +50,19 @@ Key insight: Code blocks are extracted first using placeholder tokens (`§§§CO
 Direct compilation with `swiftc` - no Xcode project needed for building:
 
 ```bash
-swiftc -parse-as-library -o build/MarkdownViewer.app/Contents/MacOS/MarkdownViewer \
+swiftc -o build/MarkdownViewer.app/Contents/MacOS/MarkdownViewer \
   -target arm64-apple-macosx13.0 \
   -sdk $(xcrun --show-sdk-path) \
   -framework SwiftUI -framework WebKit -framework AppKit -framework Combine \
   MarkdownViewer/*.swift
 ```
+
+Note: `-parse-as-library` is intentionally omitted. The app uses
+`MarkdownViewer/main.swift` as the explicit top-level entry point
+(creates `NSApplication`, sets `AppDelegate`, calls `app.run()`).
+The two are mutually exclusive — `-parse-as-library` rejects
+top-level code in `main.swift`. There is no `@main` SwiftUI `App`
+struct; `AppDelegate` is the sole app controller.
 
 ## App Icon
 
